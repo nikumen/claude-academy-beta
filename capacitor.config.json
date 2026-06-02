@@ -1,0 +1,12 @@
+{
+  "appId": "ai.claude.academy",
+  "appName": "Claude Academy",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "always"
+  },
+  "backgroundColor": "#FAF5EE"
+}

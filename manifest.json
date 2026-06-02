@@ -1,0 +1,16 @@
+{
+  "name": "Claude Academy",
+  "short_name": "Academy",
+  "description": "Интерактивный курс по Claude AI — от основ до AI-агентов, дизайна и приложений",
+  "lang": "ru",
+  "start_url": ".",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF5EE",
+  "theme_color": "#6667AB",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
