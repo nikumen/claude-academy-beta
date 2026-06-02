@@ -3647,6 +3647,49 @@ caApplyTheme(localStorage.getItem('ca_theme')||'light');
 (function(){try{var p=new URLSearchParams(location.search);var t=p.get('t');if(t&&TRACKS[t]){var mi=parseInt(p.get('m'))||0;if(TRACKS[t].pro&&!S.pro){openPaywall();}else{S.trackId=t;S.mIdx=Math.min(mi,TRACKS[t].missions.length-1);S.view='mission';S.tab='theory';render();}}else{render();}}catch(e){render();}})();
 caInitCloud();caSyncContent();
 if('serviceWorker'in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+
+/* ═══════ v3 FIX: делегирование событий карты (renderMain биндил их ДО вставки DOM) ═══════
+   Поиск · фильтр сложности · пути по ролям · вызов дня — теперь работают через document. */
+(function(){
+  if(window.__caMapDelegated)return; window.__caMapDelegated=true;
+  // Живой поиск по миссиям (обновляем слот без полного ре-рендера → не теряем фокус)
+  document.addEventListener('input',function(e){
+    var t=e.target; if(!t||t.id!=='srchInput')return;
+    S.search=t.value;
+    var clr=document.getElementById('srchClear'); if(clr)clr.style.display=S.search?'block':'none';
+    var slot=document.getElementById('srchResultsSlot');
+    if(slot)slot.innerHTML=(S.search.length>=2&&typeof renderSearchResults==='function')?renderSearchResults(S.search):'';
+  });
+  // Клики карты
+  document.addEventListener('click',function(e){
+    var t=e.target; if(!t||!t.closest)return;
+    var chip=t.closest('.srch-chip');
+    if(chip){ S.diffFilter=chip.dataset.diff||''; if(typeof _srchDiff!=='undefined')try{_srchDiff=S.diffFilter;}catch(_){}; render(); return; }
+    var rc=t.closest('.role-card');
+    if(rc){ var rid=rc.dataset.role; S.roleFilter=(S.roleFilter===rid?null:rid); S.showRoles=true; render(); return; }
+    var sr=t.closest('[data-stid]');
+    if(sr){ S.search=''; S.trackId=sr.dataset.stid; S.mIdx=parseInt(sr.dataset.smidx)||0; S.view='mission'; S.tab='theory'; render(); return; }
+    if(t.closest('#srchClear')){ S.search=''; render(); return; }
+    if(t.closest('#showRoles')){ S.showRoles=true; render(); return; }
+    if(t.closest('#hideRoles')){ S.showRoles=false; render(); return; }
+    if(t.closest('#clearRoleFilter')){ S.roleFilter=null; render(); return; }
+    if(t.closest('#cmdHint')&&typeof openCmdBar==='function'){ openCmdBar(); return; }
+    var db=t.closest('#dailyBtn');
+    if(db){
+      if(typeof isDailyCopied==='function'&&isDailyCopied())return;
+      var d=(typeof getDailyChallenge==='function')?getDailyChallenge():null;
+      if(d&&d.text){
+        if(navigator.clipboard)navigator.clipboard.writeText(d.text).catch(function(){});
+        if(typeof markDailyCopied==='function')markDailyCopied();
+        S.xp+=25; save(); if(typeof floatXP==='function')floatXP(25);
+        db.textContent='✓ Скопировано сегодня'; db.className='daily-btn done';
+        toast('⚡','Вызов дня: +25 XP!','#6667AB');
+      }
+      return;
+    }
+  });
+})();
+
 </script>
 </body>
 </html>
